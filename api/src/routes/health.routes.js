@@ -1,0 +1,15 @@
+const express = require("express");
+
+const router = express.Router();
+
+router.get("/", async (req, res) => {
+  return res.status(200).json({
+    success: true,
+    status: "healthy",
+    service: "AuthKit API",
+    uptime: process.uptime(),
+    timestamp: new Date().toISOString(),
+  });
+});
+
+module.exports = router;
