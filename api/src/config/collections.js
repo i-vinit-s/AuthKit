@@ -9,6 +9,7 @@ const collections = {
   passwordResetTokens: () => getDB().collection("password_reset_tokens"),
   oauthAccounts: () => getDB().collection("oauth_accounts"),
   apiKeys: () => getDB().collection("api_keys"),
+  magicLinkTokens: () => getDB().collection("magic_link_tokens"),
 };
 
 module.exports = collections;

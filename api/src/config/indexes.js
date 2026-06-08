@@ -25,6 +25,15 @@ async function createIndexes() {
     userId: 1,
   });
 
+  await collections.magicLinkTokens().createIndex(
+    {
+      expiresAt: 1,
+    },
+    {
+      expireAfterSeconds: 0,
+    },
+  );
+
   console.log("[DB] - Database indexes ready");
 }
 

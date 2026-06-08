@@ -1,6 +1,7 @@
 const env = require("../config/env");
 const resend = require("../config/resend");
 const welcomeTemplate = require("../templates/emails/welcome");
+const magicLinkTemplate = require("../templates/emails/magic-link");
 const verificationTemplate = require("../templates/emails/verification");
 const passwordResetTemplate = require("../templates/emails/password-reset");
 
@@ -54,9 +55,24 @@ async function sendWelcomeEmail(email) {
   });
 }
 
+async function sendMagicLink(email, token) {
+  const url = `${process.env.API_URL}/auth/magic-link/${token}`;
+
+  const template = magicLinkTemplate({
+    url,
+  });
+
+  return sendEmail({
+    to: email,
+    subject: template.subject,
+    html: template.html,
+  });
+}
+
 module.exports = {
   sendEmail,
   sendVerificationEmail,
   sendPasswordResetEmail,
   sendWelcomeEmail,
+  sendMagicLink,
 };

@@ -1,6 +1,6 @@
 # 🔐 AuthKit
 
-AuthKit is an open-source authentication platform for Node.js applications, inspired by Auth0 and Clerk. It provides secure authentication, session management, multi-factor authentication, OAuth login, API keys, email verification, password recovery, and developer-friendly APIs.
+AuthKit is an open-source authentication platform for Node.js applications, inspired by Auth0 and Clerk. It provides secure authentication, session management, multi-factor authentication, OAuth login, magic link authentication, API keys, email verification, password recovery, and developer-friendly APIs.
 
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 
@@ -15,6 +15,7 @@ AuthKit is an open-source authentication platform for Node.js applications, insp
 
 * User Registration
 * User Login
+* Magic Link Authentication
 * JWT Access Tokens
 * Refresh Token Rotation
 * Secure Logout
@@ -34,6 +35,18 @@ AuthKit is an open-source authentication platform for Node.js applications, insp
 ### OAuth
 
 * Google OAuth 2.0 Login
+
+### Magic Links
+
+```txt
+Enter Email
+↓
+Receive Magic Link
+↓
+Click Link
+↓
+JWT Tokens
+```
 
 ### Email
 
@@ -185,6 +198,8 @@ Access Granted
 | ------ | --------------------------- |
 | POST   | /auth/register              |
 | POST   | /auth/login                 |
+| POST   | /auth/magic-link            |
+| GET    | /auth/magic-link/:token     |
 | POST   | /auth/refresh               |
 | POST   | /auth/logout                |
 | GET    | /auth/verify-email/:token   |
@@ -237,6 +252,7 @@ Access Granted
 * Email Verification
 * Password Reset
 * Secure OAuth Integration
+* One-Time Magic Link Authentication
 
 ---
 
@@ -253,10 +269,10 @@ Access Granted
 * [x] Email Verification
 * [x] Password Reset
 * [x] Resend Integration
+* [x] Magic Link Authentication
 
 ### Planned
 
-* [ ] Magic Link Authentication
 * [ ] Webhooks
 * [ ] Node.js SDK
 * [ ] Dashboard UI

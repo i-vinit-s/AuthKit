@@ -1,5 +1,6 @@
 const argon2 = require("argon2");
 const express = require("express");
+const { sha256 } = require("../utils/crypto");
 
 const {
   registerSchema,
@@ -7,20 +8,90 @@ const {
   forgotPasswordSchema,
   resetPasswordSchema,
 } = require("../validators/auth.validator");
+const jwtService = require("../services/jwt.service");
 const authService = require("../services/auth.service");
 const emailService = require("../services/email.service");
 const auditService = require("../services/audit.service");
 const refreshService = require("../services/refresh.service");
 const { loginRateLimit } = require("../middleware/rate-limit");
 const userRepository = require("../repositories/user.repository");
+const magicLinkService = require("../services/magic-link.service");
 const auditRepository = require("../repositories/audit.repository");
 const { resetLoginLimit } = require("../services/rate-limit.service");
+const sessionRepository = require("../repositories/session.repository");
 const verificationService = require("../services/verification.service");
 const passwordResetService = require("../services/password-reset.service");
+const magicLinkRepository = require("../repositories/magic-link.repository");
 const verificationRepository = require("../repositories/verification.repository");
 const passwordResetRepository = require("../repositories/password-reset.repository");
 
 const router = express.Router();
+
+router.post(
+  "/magic-link",
+
+  async (req, res) => {
+    const { email } = req.body;
+    const user = await userRepository.findByEmail(email);
+
+    if (!user) {
+      return res.json({
+        success: true,
+      });
+    }
+
+    const token = magicLinkService.generateToken();
+
+    await magicLinkRepository.create({
+      userId: user._id,
+      token,
+      createdAt: new Date(),
+      expiresAt: new Date(Date.now() + 15 * 60 * 1000),
+    });
+
+    await emailService.sendMagicLink(email, token);
+
+    return res.json({
+      success: true,
+    });
+  },
+);
+
+router.get(
+  "/magic-link/:token",
+
+  async (req, res) => {
+    const record = await magicLinkRepository.findByToken(req.params.token);
+
+    if (!record || record.expiresAt < new Date()) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid link",
+      });
+    }
+
+    const user = await userRepository.findById(record.userId);
+    const tokens = jwtService.createTokenPair(user);
+
+    await sessionRepository.create({
+      userId: user._id,
+      tokenFamily: tokens.tokenFamily,
+      tokenHash: sha256(tokens.refreshToken),
+      userAgent: req.headers["user-agent"],
+      ipAddress: req.ip,
+      isRevoked: false,
+      createdAt: new Date(),
+      expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+    });
+
+    await magicLinkRepository.deleteById(record._id);
+
+    return res.json({
+      success: true,
+      data: tokens,
+    });
+  },
+);
 
 router.post("/register", async (req, res) => {
   try {
